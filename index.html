@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rate My Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        /* Base Parallax Setup */
+        .parallax-wrapper {
+            height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            perspective: 10px;
+            background: #0d1117;
+        }
+
+        .parallax-group {
+            position: relative;
+            height: 100vh; /* Full viewport height for the card */
+            transform-style: preserve-3d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .layer {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Depth Layers */
+        .layer-deep { transform: translateZ(-10px) scale(2); z-index: 1; }
+        .layer-mid { transform: translateZ(-5px) scale(1.5); z-index: 2; pointer-events: none; }
+        .layer-base { transform: translateZ(0); z-index: 3; }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(22, 27, 34, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(240, 246, 252, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-float-delay { animation: float 7s ease-in-out infinite 1s; }
+        .animate-pulse-slow { animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+        /* Star Rating Hover */
+        .star-btn:hover { color: #eab308; transform: scale(1.2); }
+        .star-btn.active { color: #eab308; }
+    </style>
+</head>
+<body class="bg-[#0d1117] text-white overflow-hidden m-0 p-0 font-sans">
+
+    <div class="parallax-wrapper">
+        <div class="parallax-group">
+            
+            <!-- Layer 1: Deep Background (Nebula) -->
+            <div class="layer layer-deep">
+                <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-40"></div>
+                <!-- Blobs -->
+                <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-600 rounded-full mix-blend-screen filter blur-[120px] opacity-20 animate-pulse-slow"></div>
+                <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-600 rounded-full mix-blend-screen filter blur-[120px] opacity-20 animate-pulse-slow"></div>
+            </div>
+
+            <!-- Layer 2: Floating Elements (The "Vibe") -->
+            <div class="layer layer-mid">
+                <i class="ph ph-heart text-5xl text-pink-500 absolute top-[15%] right-[20%] animate-float opacity-40"></i>
+                <i class="ph ph-thumbs-up text-5xl text-blue-500 absolute bottom-[20%] left-[20%] animate-float-delay opacity-40"></i>
+                <i class="ph ph-star text-4xl text-yellow-500 absolute top-[25%] left-[30%] animate-float opacity-30"></i>
+                <i class="ph ph-lightning text-6xl text-yellow-200 absolute bottom-[10%] right-[30%] animate-float-delay opacity-20"></i>
+            </div>
+
+            <!-- Layer 3: The Proposal Card -->
+            <div class="layer layer-base">
+                <div class="glass-card w-full max-w-md p-8 rounded-3xl text-center m-4 transform transition-all duration-300 hover:scale-[1.01] hover:shadow-2xl hover:shadow-blue-900/20">
+                    
+                    <!-- Avatar Area -->
+                    <div class="relative inline-block mb-6 group">
+                        <div class="absolute -inset-1 bg-gradient-to-r from-pink-600 to-blue-600 rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix&backgroundColor=b6e3f4" 
+                             alt="Me" 
+                             class="relative w-32 h-32 rounded-full border-4 border-[#0d1117] bg-[#0d1117] object-cover mx-auto">
+                        <div class="absolute bottom-0 right-0 bg-green-500 w-8 h-8 rounded-full border-4 border-[#0d1117] flex items-center justify-center text-xs">👋</div>
+                    </div>
+
+                    <!-- The "Question" -->
+                    <h1 class="text-3xl font-bold mb-2">Quick Question...</h1>
+                    <p class="text-gray-400 mb-8 text-lg">
+                        I've been working hard on my coding skills lately. <br>
+                        <span class="text-blue-300">Could you rate my portfolio?</span>
+                    </p>
+
+                    <!-- Interaction: Stars -->
+                    <div class="flex justify-center gap-2 mb-8" id="starContainer">
+                        <button onclick="rate(1)" class="star-btn transition-all duration-200 text-gray-600 text-3xl"><i class="ph-fill ph-star"></i></button>
+                        <button onclick="rate(2)" class="star-btn transition-all duration-200 text-gray-600 text-3xl"><i class="ph-fill ph-star"></i></button>
+                        <button onclick="rate(3)" class="star-btn transition-all duration-200 text-gray-600 text-3xl"><i class="ph-fill ph-star"></i></button>
+                        <button onclick="rate(4)" class="star-btn transition-all duration-200 text-gray-600 text-3xl"><i class="ph-fill ph-star"></i></button>
+                        <button onclick="rate(5)" class="star-btn transition-all duration-200 text-gray-600 text-3xl"><i class="ph-fill ph-star"></i></button>
+                    </div>
+
+                    <!-- Result Message (Hidden initially) -->
+                    <div id="resultMessage" class="hidden mb-8 animate-bounce text-green-400 font-semibold">
+                        Thanks for the feedback! 🚀
+                    </div>
+
+                    <!-- Call to Action Buttons -->
+                    <div class="flex flex-col gap-3">
+                        <a href="https://github.com" target="_blank" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold py-3 px-6 rounded-xl transition-all transform hover:-translate-y-1 shadow-lg flex items-center justify-center gap-2">
+                            <i class="ph-bold ph-github-logo"></i> Check out my Profile
+                        </a>
+                        <button class="w-full bg-transparent hover:bg-white/5 text-gray-400 font-medium py-3 px-6 rounded-xl transition-colors border border-gray-700 hover:border-gray-500">
+                            Maybe later
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function rate(stars) {
+            // Fill stars
+            const buttons = document.querySelectorAll('.star-btn');
+            buttons.forEach((btn, index) => {
+                if (index < stars) {
+                    btn.classList.add('active', 'text-yellow-400');
+                    btn.classList.remove('text-gray-600');
+                } else {
+                    btn.classList.remove('active', 'text-yellow-400');
+                    btn.classList.add('text-gray-600');
+                }
+            });
+
+            // Show message
+            const msg = document.getElementById('resultMessage');
+            msg.classList.remove('hidden');
+            
+            // Trigger Confetti if 4 or 5 stars
+            if (stars >= 4) {
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#60A5FA', '#A78BFA', '#F472B6']
+                });
+            }
+        }
+    </script>
+</body>
+</html>
